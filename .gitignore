@@ -5,3 +5,5 @@ pythonenv*
 venv
 .venv
 config
+node_modules
+config.json

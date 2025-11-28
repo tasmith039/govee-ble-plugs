@@ -1,73 +1,63 @@
-# Govee BLE Smart Plug Integration for HomeAssistant
+# Govee BLE Smart Plug Controller (Node.js)
 
 ![Govee Logo](assets/govee-logo.png)
 
-Control your Govee Smart Plugs via BLE directly from HomeAssistant!
+This Node.js application allows you to control your Govee Smart Plugs directly via Bluetooth Low Energy (BLE).
 
 ## Features
 
-- 🚀 **Direct BLE Control**: No need for middlewares or bridges. Connect and control your Govee devices directly through Bluetooth Low Energy.
+- **Direct BLE Control**: No need for extra hardware or cloud services.
+- **Interactive CLI**: A user-friendly command-line interface for scanning, pairing, and controlling your devices.
 
-Supported devices:
+### Supported Devices
 
-* H5080 Smart Plug
-* H5082 Dual Smart Plug
-* H5086 Smart Plug with Energy Monitoring (no Energy Monitoring as of 2025/08/23)
+- H5080 Smart Plug
+- H5082 Dual Smart Plug
+- H5086 Smart Plug
 
-## Configuration
+## Prerequisites
 
-### What is needed
-
-For Direct BLE Control:
-- Before you begin, make certain HomeAssistant can access BLE on your platform. Ensure your HomeAssistant instance is granted permissions to utilize the Bluetooth Low Energy of your host machine.
-
-## Usage
-
-With the integration setup, your Govee devices will appear as entities within HomeAssistant. All you need to do is select your device model when adding it.
+- Node.js (v12 or higher recommended)
+- A computer with Bluetooth LE capabilities
 
 ## Installation
 
-* The installation is done inside [HACS](https://hacs.xyz/) (Home Assistant Community Store). If you don't have HACS, you must install it before adding this integration. [Installation instructions here.](https://hacs.xyz/docs/setup/download)
-* At the present moment this integration has not been published to HACS, but you can still install it as a custom integration. See https://www.hacs.xyz/docs/faq/custom_repositories/ for details
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/your-username/govee-ble-plugs-nodejs.git
+   cd govee-ble-plugs-nodejs
+   ```
 
-## Troubleshooting for BLE
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-If you're facing issues with the integration, consider the following steps:
+## Usage
 
-1. **Check BLE Connection**: 
-   
-   Ensure that the Govee device is within the Bluetooth range of your HomeAssistant host machine.
+Run the application using the following command:
 
-2. **Model Check**:
+```bash
+npm start
+```
 
-   Check that you are using a supported device
+### Step-by-Step Guide
 
-3. **Logs**:
+1. **Scanning**: The application will automatically start scanning for Govee plugs. Any discovered devices will be listed in the console.
 
-   HomeAssistant logs can provide insights into any issues. Navigate to `Configuration > Logs` to review any error messages related to the Govee integration.
+2. **Select a Device**: Once you're ready to connect, press `Ctrl+C`. You'll be presented with a list of all the devices that were found. Select the one you wish to control.
+
+3. **Pairing**: If you haven't paired with the device before, the application will prompt you to do so. This is a one-time process to establish a secure connection.
+
+4. **Control Your Plug**: After pairing, you'll see a menu with options to turn the plug on or off. You can also go back to the device list or exit the application.
+
+## Troubleshooting
+
+- **Bluetooth Issues**: Make sure your computer's Bluetooth is turned on and that the application has the necessary permissions to access it.
+- **Device Not Found**: Ensure your Govee plug is powered on and within Bluetooth range.
 
 ---
 
-## Support & Contribution
+## License
 
-- **Found an Issue?**
-
-   Raise it in the [Issues section](https://github.com/virtuald/govee_ble_plugs/issues) of this repository.
-
-- **Device support**:
-
-   I do not plan to add support for devices that I do not own, but I'm happy to accept support for new devices.
-
-- **Contributions**:
-
-   I am happy to accept contributions to improve this integration or add new local-only devices. I will not accept cloud-based integrations.
-
-
-Credit
-------
-
-H5080 and H5086 support would not have been possible without the scripts from https://github.com/egold555/Govee-Reverse-Engineering (and if you want to add support for more devices then this is a good place to start!).
-
-This integration was inspired by https://github.com/Beshelmek/govee_ble_lights/ and I started writing this based on its code, but I eventually just copied a bunch of code from the [keymitt_ble integration](https://github.com/home-assistant/core/tree/dev/homeassistant/components/keymitt_ble) since it was much closer to what actually needed to be accomplished.
-
-This integration is available under the Apache 2.0 license.
+This project is licensed under the Apache 2.0 License.

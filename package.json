@@ -1,0 +1,21 @@
+{
+  "name": "govee-ble-plugs-nodejs",
+  "version": "1.0.0",
+  "description": "A Node.js application to control Govee BLE Smart Plugs.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "keywords": [
+    "govee",
+    "bluetooth",
+    "ble",
+    "smart-plug"
+  ],
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@abandonware/noble": "^1.9.2-15",
+    "inquirer": "^8.2.4"
+  }
+}
