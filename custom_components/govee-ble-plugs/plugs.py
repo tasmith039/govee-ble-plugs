@@ -121,6 +121,20 @@ def parse_advertisement_data(
 
 
 class GoveePlugH508x:
+    """
+    GoveePlugH508x is the base class for all H508x series smart plugs. It
+    handles establishing a bluetooth connection, authenticating with a secret
+    token, and sending commands to the plug.
+
+    To send a command, a full connection is required. The plug does not accept
+    commands unless it has been authenticated. Authentication is performed by
+    sending a secret token to the plug. Once authenticated, commands can be
+    sent.
+
+    The message sending is designed to be robust. If a command fails to send,
+    it will be retried on the next connection. This ensures that commands are
+    not lost if the plug is temporarily unavailable.
+    """
 
     def __init__(
         self,
@@ -279,14 +293,37 @@ class GoveePlugH5080(GoveePlugH508x):
 
 
 class GoveePlugH5082(GoveePlugH508x):
+    """
+    The H5082 is a dual-plug device. It has two independently controllable
+    plugs. The state of the plugs is controlled by a bitmask. The right plug is
+    controlled by the first bit, and the left plug is controlled by the second
+    bit.
+
+    Bitmask values:
+    - 0b00 (0): Both plugs are off
+    - 0b01 (1): Right plug is on, left plug is off
+    - 0b10 (2): Right plug is off, left plug is on
+    - 0b11 (3): Both plugs are on
+
+    To turn a plug on or off, we must know the state of the other plug. If we do
+    not know the state of the other plug, we cannot reliably turn one on or off
+    without affecting the other.
+    """
+
     MODEL = "H5082"
 
     MSG_GET_AUTH_KEY = _b("aab100000000000000000000000000000000001b")
 
-    MSG_LEFT_ON = _b("3301220000000000000000000000000000000010")
-    MSG_LEFT_OFF = _b("3301200000000000000000000000000000000012")
-    MSG_RIGHT_ON = _b("3301110000000000000000000000000000000023")
-    MSG_RIGHT_OFF = _b("3301100000000000000000000000000000000022")
+    # The H5082 is controlled by a bitmask. The right plug is controlled by the
+    # first bit, and the left plug is controlled by the second bit.
+    # 0b00 (0): Both plugs are off
+    # 0b01 (1): Right plug is on, left plug is off
+    # 0b10 (2): Right plug is off, left plug is on
+    # 0b11 (3): Both plugs are on
+    MSG_BOTH_OFF = _b("3301000000000000000000000000000000000032")
+    MSG_RIGHT_ON = _b("3301010000000000000000000000000000000033")
+    MSG_LEFT_ON = _b("3301020000000000000000000000000000000030")
+    MSG_BOTH_ON = _b("3301030000000000000000000000000000000031")
 
     SEND_CHARACTERISTIC_UUID = "00010203-0405-0607-0809-0a0b0c0d2b11"
     RECV_CHARACTERISTIC_UUID = "00010203-0405-0607-0809-0a0b0c0d2b10"
@@ -310,23 +347,31 @@ class GoveePlugH5082(GoveePlugH508x):
             self._is_on[1] = (mfr_data[-1] & 0x1) == 0x1
 
     async def async_turn_on(self, port: int):
-        if port == 0:
+        other_port = 1 - port
+        if self._is_on[other_port]:
+            # The other port is on, so we need to turn both on
+            msg = self.MSG_BOTH_ON
+        elif port == 0:
+            # The other port is off, and we want to turn the left on
             msg = self.MSG_LEFT_ON
-        elif port == 1:
-            msg = self.MSG_RIGHT_ON
         else:
-            assert False
+            # The other port is off, and we want to turn the right on
+            msg = self.MSG_RIGHT_ON
 
         if await self._send_message(msg):
             self._is_on[port] = True
 
     async def async_turn_off(self, port: int):
-        if port == 0:
-            msg = self.MSG_LEFT_OFF
-        elif port == 1:
-            msg = self.MSG_RIGHT_OFF
+        other_port = 1 - port
+        if not self._is_on[other_port]:
+            # The other port is off, so we need to turn both off
+            msg = self.MSG_BOTH_OFF
+        elif port == 0:
+            # The other port is on, and we want to turn the left off
+            msg = self.MSG_RIGHT_ON
         else:
-            assert False
+            # The other port is on, and we want to turn the right off
+            msg = self.MSG_LEFT_ON
 
         if await self._send_message(msg):
             self._is_on[port] = False
